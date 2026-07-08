@@ -2,6 +2,7 @@
 session_start();
 header('Content-Type: application/json');
 
+// Check if user is logged in
 if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
     echo json_encode([
         'success' => false,
@@ -10,6 +11,7 @@ if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
     exit;
 }
 
+// Check for POST request
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     echo json_encode([
         'success' => false,
@@ -18,8 +20,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+// Validate receiver ID
 if (isset($_POST['id']) and !empty($_POST['id'])) {
-    $id = intval($_POST['id']);
+    $receiverId = intval($_POST['id']);
 } else {
     echo json_encode([
         'success' => false,
@@ -30,18 +33,21 @@ if (isset($_POST['id']) and !empty($_POST['id'])) {
 
 include 'db.php';
 $db = new Database();
+$currentUserId = $_SESSION['user']['id'];
 
-$messages = $db->select(
-    'messages',
-    '*',
-    'sender_id = ? AND receiver_id = ? OR sender_id = ? AND receiver_id = ?',
-    [
-        $_SESSION['user']['id'],
-        $id,
-        $id,
-        $_SESSION['user']['id']
-    ]
-);
+// Update message status to 'read' if the current user is the receiver and status is 'sent'
+$updateStatusSql = "UPDATE messages SET status = 'read' WHERE receiver_id = ? AND sender_id = ? AND status = 'sent'";
+$db->execute($updateStatusSql, [$currentUserId, $receiverId]);
+
+// Fetch messages between the two users ordered by time
+$fetchMessagesSql = "
+    SELECT * FROM messages 
+    WHERE (sender_id = ? AND receiver_id = ?) 
+       OR (sender_id = ? AND receiver_id = ?) 
+    ORDER BY created_at ASC
+";
+$stmt = $db->execute($fetchMessagesSql, [$currentUserId, $receiverId, $receiverId, $currentUserId]);
+$messages = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 echo json_encode([
     'success' => true,
