@@ -27,7 +27,9 @@ class Database
                 ]
             );
         } catch (PDOException $e) {
-            die("Database connection error: " . $e->getMessage());
+            error_log('Database connection error: ' . $e->getMessage());
+            http_response_code(500);
+            die(json_encode(['success' => false, 'message' => 'Database connection error.']));
         }
     }
 
@@ -45,7 +47,9 @@ class Database
             $stmt->execute($params);
             return $stmt;
         } catch (PDOException $e) {
-            die("Query Error: " . $e->getMessage());
+            error_log('Query error: ' . $e->getMessage());
+            http_response_code(500);
+            die(json_encode(['success' => false, 'message' => 'Server error. Please try again.']));
         }
     }
 

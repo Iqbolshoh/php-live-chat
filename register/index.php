@@ -12,7 +12,7 @@ if (isset($_SESSION['loggedin']) && $_SESSION['loggedin'] === true) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     header('Content-Type: application/json');
 
-    if (!isset($_POST['csrf_token']) || $_POST['csrf_token'] !== $_SESSION['csrf_token']) {
+    if (!isset($_POST['csrf_token']) || empty($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], (string)$_POST['csrf_token'])) {
         echo json_encode(['success' => false, 'message' => 'Invalid CSRF token']);
         exit;
     }
@@ -53,6 +53,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim($_POST['email']);
     $password = $_POST['password'];
 
+    if (mb_strlen($name) > 50 || mb_strlen($email) > 100) {
+        echo json_encode([
+            'success' => false,
+            'message' => 'Name must be at most 50 and email at most 100 characters'
+        ]);
+        exit;
+    }
+
     $existingUser = $db->select('users', 'id', 'email = ?', [$email]);
 
     if (!empty($existingUser)) {
@@ -72,9 +80,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'password' => $hashedPassword
         ]);
 
+        // New session id on login to prevent session fixation
+        session_regenerate_id(true);
         $_SESSION['loggedin'] = true;
         $_SESSION['user'] = [
-            'id' => $userId,
+            'id' => (int)$userId,
             'name' => $name,
             'email' => $email,
             'avatar' => null

@@ -37,10 +37,13 @@ if (!isset($_POST['receiver_id']) || empty($_POST['receiver_id'])) {
     exit;
 }
 
-$senderId = $_SESSION['user']['id'];
+$senderId = (int)$_SESSION['user']['id'];
 $receiverId = intval($_POST['receiver_id']);
 $allowedTypes = ['text', 'image', 'audio'];
-$messageType = in_array($_POST['type'] ?? 'text', $allowedTypes, true) ? $_POST['type'] : 'text';
+$messageType = $_POST['type'] ?? 'text';
+if (!in_array($messageType, $allowedTypes, true)) {
+    $messageType = 'text';
+}
 $messageText = trim($_POST['message'] ?? '');
 
 // Prevent sending message to yourself
@@ -119,6 +122,9 @@ if ($messageType !== 'text') {
     ];
     $allowedAudioMimeTypes = [
         'audio/webm' => 'webm',
+        // libmagic reports browser-recorded WebM/MP4 voice notes as video/*
+        'video/webm' => 'webm',
+        'video/mp4' => 'm4a',
         'audio/ogg' => 'ogg',
         'audio/mpeg' => 'mp3',
         'audio/wav' => 'wav',

@@ -37,17 +37,37 @@ $sql = "
 $stmt = $db->execute($sql, [$currentUserId, $currentUserId, $currentUserId, $currentUserId]);
 $contacts = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+/**
+ * Up to two upper-case initials of a name, multibyte-safe and HTML-escaped.
+ */
+function nameInitials(string $name): string
+{
+    $parts = preg_split('/\s+/u', trim($name), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+    $initials = '';
+    foreach (array_slice($parts, 0, 2) as $part) {
+        $initials .= mb_strtoupper(mb_substr($part, 0, 1));
+    }
+    return htmlspecialchars($initials, ENT_QUOTES, 'UTF-8');
+}
+
 $receiverInitials = '';
 $receiverAvatar = null;
 
 // Check if a chat is selected
 if (isset($_GET['id']) && !empty($_GET['id'])) {
-    $_SESSION['receiver']['id'] = $_GET['id'];
-    $receiverRow = $db->select('users', 'name, avatar', 'id = ?', [$_GET['id']])[0];
+    $selectedId = (int)$_GET['id'];
+    $receiverRow = $db->select('users', 'name, avatar', 'id = ?', [$selectedId])[0] ?? null;
+
+    // Unknown user or your own id: there is no chat to open
+    if ($receiverRow === null || $selectedId === (int)$currentUserId) {
+        header("Location: ./");
+        exit;
+    }
+
+    $_SESSION['receiver']['id'] = $selectedId;
     $_SESSION['receiver']['name'] = $receiverRow['name'];
     $receiverAvatar = $receiverRow['avatar'];
-    $receiverNameParts = explode(' ', trim($_SESSION['receiver']['name']));
-    $receiverInitials = strtoupper(substr($receiverNameParts[0], 0, 1) . (isset($receiverNameParts[1]) ? substr($receiverNameParts[1], 0, 1) : ''));
+    $receiverInitials = nameInitials($receiverRow['name']);
 } else {
     $_SESSION['receiver']['id'] = null;
     $_SESSION['receiver']['name'] = null;
@@ -183,7 +203,7 @@ if (isset($_GET['id']) && !empty($_GET['id'])) {
                         <img id="myProfileAvatarPreview" src="<?= htmlspecialchars($_SESSION['user']['avatar']) ?>" alt="" class="w-24 h-24 rounded-full object-cover shadow-lg">
                     <?php else : ?>
                         <div id="myProfileAvatarPreview" class="w-24 h-24 rounded-full bg-gradient-to-tr from-blue-600 to-blue-400 flex items-center justify-center text-2xl font-bold text-white shadow-lg">
-                            <?= strtoupper(substr($_SESSION['user']['name'] ?? 'U', 0, 1)) ?>
+                            <?= htmlspecialchars(mb_strtoupper(mb_substr($_SESSION['user']['name'] ?? 'U', 0, 1)), ENT_QUOTES, 'UTF-8') ?>
                         </div>
                     <?php endif; ?>
                     <div class="absolute inset-0 rounded-full bg-black/50 opacity-0 group-hover/avatar:opacity-100 flex items-center justify-center transition-opacity">
@@ -271,8 +291,7 @@ if (isset($_GET['id']) && !empty($_GET['id'])) {
             <div class="flex-1 overflow-y-auto custom-scrollbar p-2 md:p-3 space-y-1" id="contactsList">
                 <?php foreach ($contacts as $contact) : ?>
                     <?php
-                    $nameParts = explode(' ', trim($contact['name']));
-                    $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? substr($nameParts[1], 0, 1) : ''));
+                    $initials = nameInitials($contact['name']);
                     $safeName = htmlspecialchars($contact['name'], ENT_QUOTES, 'UTF-8');
                     $userId = $contact['id'];
                     $isActive = (isset($_GET['id']) && $_GET['id'] == $userId) ? 'active' : '';
@@ -463,7 +482,7 @@ if (isset($_GET['id']) && !empty($_GET['id'])) {
         // ============ Global Variables ============
         const receiverId = <?= isset($_GET['id']) ? (int)$_GET['id'] : 'null' ?>;
         const userId = <?= (int)$_SESSION['user']['id'] ?>;
-        const receiverInitials = '<?= $receiverInitials ?>';
+        const receiverInitials = <?= json_encode(html_entity_decode($receiverInitials, ENT_QUOTES, 'UTF-8'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
         const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
         // ============ Translations (interface only — chat content stays as typed) ============
@@ -1208,7 +1227,7 @@ if (isset($_GET['id']) && !empty($_GET['id'])) {
             return `
             <div class="flex items-start gap-2 md:gap-3 message-group group" data-message-id="${message.id}" data-type="${message.type}">
                 <div class="w-8 h-8 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center flex-shrink-0">
-                    <span class="text-xs font-bold text-white">${receiverInitials}</span>
+                    <span class="text-xs font-bold text-white">${escapeHtml(receiverInitials)}</span>
                 </div>
                 <div class="max-w-[75%] md:max-w-md relative">
                     ${actionsHtml}
@@ -1460,7 +1479,7 @@ if (isset($_GET['id']) && !empty($_GET['id'])) {
                 <a href="?id=${contact.id}" class="user-card flex items-center gap-3 p-3 rounded-xl cursor-pointer block hover:no-underline ${isActive}">
                     <div class="relative flex-shrink-0">
                         <div class="w-12 h-12 bg-gradient-to-br from-emerald-400 to-cyan-500 rounded-full flex items-center justify-center shadow-lg">
-                            <span class="font-bold text-white">${initials}</span>
+                            <span class="font-bold text-white">${escapeHtml(initials)}</span>
                         </div>
                         <span class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-green-400 rounded-full border-2 border-slate-800 pulse-dot"></span>
                     </div>
