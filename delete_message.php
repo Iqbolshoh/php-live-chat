@@ -5,7 +5,7 @@ header('Content-Type: application/json');
 if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
     echo json_encode([
         'success' => false,
-        'message' => 'Avval tizimga kiring'
+        'message' => 'Please log in first'
     ]);
     exit;
 }
@@ -13,7 +13,7 @@ if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     echo json_encode([
         'success' => false,
-        'message' => 'Noto\'g\'ri so\'rov'
+        'message' => 'Invalid request'
     ]);
     exit;
 }
@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 if (!isset($_POST['csrf_token']) || empty($_SESSION['csrf_token']) || $_POST['csrf_token'] !== $_SESSION['csrf_token']) {
     echo json_encode([
         'success' => false,
-        'message' => 'Xavfsizlik tokeni noto\'g\'ri.'
+        'message' => 'Invalid CSRF token.'
     ]);
     exit;
 }
@@ -41,7 +41,7 @@ $existingMessage = $db->select(
 );
 
 if (empty($existingMessage)) {
-    echo json_encode(['success' => false, 'message' => 'Xabar topilmadi!']);
+    echo json_encode(['success' => false, 'message' => 'Message not found.']);
     exit;
 }
 
@@ -57,11 +57,11 @@ if ($deleted) {
 
     echo json_encode([
         'success' => true,
-        'message' => 'Xabar o\'chirildi'
+        'message' => 'Message deleted'
     ]);
 } else {
     echo json_encode([
         'success' => false,
-        'message' => 'Xatolik yuz berdi'
+        'message' => 'Something went wrong'
     ]);
 }

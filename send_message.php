@@ -5,7 +5,7 @@ header('Content-Type: application/json');
 if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
     echo json_encode([
         'success' => false,
-        'message' => 'Avval tizimga kiring'
+        'message' => 'Please log in first'
     ]);
     exit;
 }
@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 if (!isset($_POST['csrf_token']) || empty($_SESSION['csrf_token']) || $_POST['csrf_token'] !== $_SESSION['csrf_token']) {
     echo json_encode([
         'success' => false,
-        'message' => 'Xavfsizlik tokeni noto\'g\'ri.'
+        'message' => 'Invalid CSRF token.'
     ]);
     exit;
 }
@@ -32,7 +32,7 @@ if (!isset($_POST['csrf_token']) || empty($_SESSION['csrf_token']) || $_POST['cs
 if (!isset($_POST['receiver_id']) || empty($_POST['receiver_id'])) {
     echo json_encode([
         'success' => false,
-        'message' => 'Qabul qiluvchi tanlanmagan.'
+        'message' => 'No receiver selected.'
     ]);
     exit;
 }
@@ -47,7 +47,7 @@ $messageText = trim($_POST['message'] ?? '');
 if ($senderId === $receiverId) {
     echo json_encode([
         'success' => false,
-        'message' => 'O\'zingizga xabar yubora olmaysiz.'
+        'message' => 'You cannot send a message to yourself.'
     ]);
     exit;
 }
@@ -56,7 +56,7 @@ if ($senderId === $receiverId) {
 if (strlen($messageText) > 5000) {
     echo json_encode([
         'success' => false,
-        'message' => 'Xabar juda uzun. Maksimum 5000 ta belgi.'
+        'message' => 'Message is too long (max 5000 characters).'
     ]);
     exit;
 }
@@ -64,7 +64,7 @@ if (strlen($messageText) > 5000) {
 if ($messageType === 'text' && empty($messageText)) {
     echo json_encode([
         'success' => false,
-        'message' => 'Xabar matni bo\'sh bo\'lishi mumkin emas.'
+        'message' => 'Message text cannot be empty.'
     ]);
     exit;
 }
@@ -78,7 +78,7 @@ $receiver = $db->select('users', 'id', 'id = ?', [$receiverId]);
 if (empty($receiver)) {
     echo json_encode([
         'success' => false,
-        'message' => 'Qabul qiluvchi topilmadi.'
+        'message' => 'Receiver not found.'
     ]);
     exit;
 }
@@ -91,7 +91,7 @@ if ($messageType !== 'text') {
     if (!isset($_FILES['attachment']) || $_FILES['attachment']['error'] !== UPLOAD_ERR_OK) {
         echo json_encode([
             'success' => false,
-            'message' => 'Fayl yuklashda xatolik yuz berdi.'
+            'message' => 'File upload failed.'
         ]);
         exit;
     }
@@ -102,7 +102,7 @@ if ($messageType !== 'text') {
         $maxFileSizeMb = $maxFileSize / (1024 * 1024);
         echo json_encode([
             'success' => false,
-            'message' => "Fayl hajmi {$maxFileSizeMb} MB dan oshmasligi kerak."
+            'message' => "File size must not exceed {$maxFileSizeMb} MB."
         ]);
         exit;
     }
@@ -130,7 +130,7 @@ if ($messageType !== 'text') {
         if (!isset($allowedImageMimeTypes[$mimeType])) {
             echo json_encode([
                 'success' => false,
-                'message' => 'Faqat JPG, PNG, GIF yoki WEBP rasm formatlariga ruxsat berilgan.'
+                'message' => 'Only JPG, PNG, GIF or WEBP images are allowed.'
             ]);
             exit;
         }
@@ -140,7 +140,7 @@ if ($messageType !== 'text') {
         if (!isset($allowedAudioMimeTypes[$mimeType])) {
             echo json_encode([
                 'success' => false,
-                'message' => 'Faqat audio fayllarni yuborish mumkin.'
+                'message' => 'Only audio files can be sent.'
             ]);
             exit;
         }
@@ -151,7 +151,7 @@ if ($messageType !== 'text') {
     if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true) && !is_dir($uploadDir)) {
         echo json_encode([
             'success' => false,
-            'message' => 'Fayl uchun papka yaratilmadi.'
+            'message' => 'Could not create the upload directory.'
         ]);
         exit;
     }
@@ -162,7 +162,7 @@ if ($messageType !== 'text') {
     if (!move_uploaded_file($uploadedFile['tmp_name'], $destinationPath)) {
         echo json_encode([
             'success' => false,
-            'message' => 'Faylni saqlashda xatolik yuz berdi.'
+            'message' => 'Could not save the file.'
         ]);
         exit;
     }
@@ -187,7 +187,7 @@ try {
     if ($insertId) {
         echo json_encode([
             'success' => true,
-            'message' => 'Xabar muvaffaqiyatli yuborildi.',
+            'message' => 'Message sent successfully.',
             'data' => [
                 'id' => $insertId,
                 'sender_id' => $senderId,
@@ -204,7 +204,7 @@ try {
 
     echo json_encode([
         'success' => false,
-        'message' => 'Xabar yuborishda xatolik yuz berdi.'
+        'message' => 'Failed to send the message.'
     ]);
 } catch (Exception $e) {
     // Log error for debugging
@@ -212,6 +212,6 @@ try {
 
     echo json_encode([
         'success' => false,
-        'message' => 'Server xatosi yuz berdi. Iltimos, qaytadan urinib ko\'ring.'
+        'message' => 'Server error. Please try again.'
     ]);
 }

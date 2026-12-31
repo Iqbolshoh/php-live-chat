@@ -5,7 +5,7 @@ header('Content-Type: application/json');
 if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
     echo json_encode([
         'success' => false,
-        'message' => 'Avval tizimga kiring'
+        'message' => 'Please log in first'
     ]);
     exit;
 }
@@ -13,7 +13,7 @@ if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     echo json_encode([
         'success' => false,
-        'message' => 'Noto\'g\'ri so\'rov'
+        'message' => 'Invalid request'
     ]);
     exit;
 }
@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 if (!isset($_POST['csrf_token']) || empty($_SESSION['csrf_token']) || $_POST['csrf_token'] !== $_SESSION['csrf_token']) {
     echo json_encode([
         'success' => false,
-        'message' => 'Xavfsizlik tokeni noto\'g\'ri.'
+        'message' => 'Invalid CSRF token.'
     ]);
     exit;
 }
@@ -35,7 +35,7 @@ $emoji = $_POST['emoji'] ?? '';
 $currentUserId = $_SESSION['user']['id'];
 
 if (!in_array($emoji, ALLOWED_REACTIONS, true)) {
-    echo json_encode(['success' => false, 'message' => 'Noto\'g\'ri reaksiya.']);
+    echo json_encode(['success' => false, 'message' => 'Invalid reaction.']);
     exit;
 }
 
@@ -51,7 +51,7 @@ $targetMessage = $db->select(
 );
 
 if (empty($targetMessage)) {
-    echo json_encode(['success' => false, 'message' => 'Xabar topilmadi!']);
+    echo json_encode(['success' => false, 'message' => 'Message not found.']);
     exit;
 }
 
