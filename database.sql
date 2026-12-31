@@ -1,8 +1,5 @@
--- DROP DATABASE IF EXISTS
-DROP DATABASE IF EXISTS live_chat_db;
-
 -- CREATE DATABASE
-CREATE DATABASE live_chat_db;
+CREATE DATABASE IF NOT EXISTS live_chat_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE live_chat_db;
 
 -- 1. USERS TABLE

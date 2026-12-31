@@ -50,7 +50,7 @@ php -S 127.0.0.1:8000
 
 Open http://127.0.0.1:8000/login/ and register an account. The `uploads/` folders must be writable by PHP.
 
-> ⚠️ `database.sql` starts with `DROP DATABASE IF EXISTS live_chat_db`. Import it only into a server where that database holds nothing you need.
+> ℹ️ `database.sql` creates `live_chat_db` only if it does not exist yet; it never drops an existing database.
 
 ## 📁 Project structure
 
