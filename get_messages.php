@@ -6,7 +6,7 @@ header('Content-Type: application/json');
 if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
     echo json_encode([
         'success' => false,
-        'message' => 'Avval tizimga kiring'
+        'message' => 'Please log in first'
     ]);
     exit;
 }
@@ -15,7 +15,7 @@ if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     echo json_encode([
         'success' => false,
-        'message' => 'Noto\'g\'ri so\'rov'
+        'message' => 'Invalid request'
     ]);
     exit;
 }
@@ -26,7 +26,7 @@ if (isset($_POST['id']) and !empty($_POST['id'])) {
 } else {
     echo json_encode([
         'success' => false,
-        'message' => 'Xabar topilmadi'
+        'message' => 'Receiver not specified'
     ]);
     exit;
 }
@@ -106,7 +106,7 @@ if (!empty($messages)) {
 
 echo json_encode([
     'success' => true,
-    'messages' => 'Xabarlar topildi',
+    'message' => 'Messages loaded',
     'data' => $messages,
     'has_more' => $hasMore
 ]);

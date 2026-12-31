@@ -4,12 +4,12 @@ header('Content-Type: application/json');
 
 // Pure backend endpoint — the profile UI itself lives in index.php's modals.
 if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
-    echo json_encode(['success' => false, 'message' => 'Avval tizimga kiring']);
+    echo json_encode(['success' => false, 'message' => 'Please log in first']);
     exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['success' => false, 'message' => 'Noto\'g\'ri so\'rov']);
+    echo json_encode(['success' => false, 'message' => 'Invalid request']);
     exit;
 }
 
@@ -17,7 +17,7 @@ include 'db.php';
 $db = new Database();
 
 if (!isset($_POST['csrf_token']) || empty($_SESSION['csrf_token']) || $_POST['csrf_token'] !== $_SESSION['csrf_token']) {
-    echo json_encode(['success' => false, 'message' => 'Xavfsizlik tokeni noto\'g\'ri.']);
+    echo json_encode(['success' => false, 'message' => 'Invalid CSRF token.']);
     exit;
 }
 
@@ -28,7 +28,7 @@ if (isset($_POST['update_profile'])) {
     $newName = trim($_POST['name'] ?? '');
 
     if (empty($newName)) {
-        echo json_encode(['success' => false, 'message' => 'Ism bo\'sh bo\'lishi mumkin emas']);
+        echo json_encode(['success' => false, 'message' => 'Name cannot be empty']);
         exit;
     }
 
@@ -36,10 +36,10 @@ if (isset($_POST['update_profile'])) {
         $db->update('users', ['name' => $newName], 'id = ?', [$currentUser['id']]);
         $_SESSION['user']['name'] = $newName;
 
-        echo json_encode(['success' => true, 'message' => 'Profil muvaffaqiyatli yangilandi']);
+        echo json_encode(['success' => true, 'message' => 'Profile updated successfully']);
         exit;
     } catch (Exception $e) {
-        echo json_encode(['success' => false, 'message' => 'Profilni yangilab bo\'lmadi']);
+        echo json_encode(['success' => false, 'message' => 'Could not update the profile']);
         exit;
     }
 }
@@ -51,24 +51,24 @@ if (isset($_POST['update_password'])) {
     $confirmPassword = $_POST['confirm_password'] ?? '';
 
     if (empty($currentPassword) || empty($newPassword) || empty($confirmPassword)) {
-        echo json_encode(['success' => false, 'message' => 'Barcha parol maydonlari to\'ldirilishi shart']);
+        echo json_encode(['success' => false, 'message' => 'All password fields are required']);
         exit;
     }
 
     if (strlen($newPassword) < 8) {
-        echo json_encode(['success' => false, 'message' => 'Yangi parol kamida 8 ta belgidan iborat bo\'lishi kerak']);
+        echo json_encode(['success' => false, 'message' => 'New password must be at least 8 characters long']);
         exit;
     }
 
     if ($newPassword !== $confirmPassword) {
-        echo json_encode(['success' => false, 'message' => 'Yangi parollar mos kelmadi']);
+        echo json_encode(['success' => false, 'message' => 'New passwords do not match']);
         exit;
     }
 
     $userRecord = $db->select('users', 'password', 'id = ?', [$currentUser['id']]);
 
     if (empty($userRecord) || !password_verify($currentPassword, $userRecord[0]['password'])) {
-        echo json_encode(['success' => false, 'message' => 'Joriy parol noto\'g\'ri']);
+        echo json_encode(['success' => false, 'message' => 'Current password is incorrect']);
         exit;
     }
 
@@ -76,10 +76,10 @@ if (isset($_POST['update_password'])) {
 
     try {
         $db->update('users', ['password' => $hashedPassword], 'id = ?', [$currentUser['id']]);
-        echo json_encode(['success' => true, 'message' => 'Parol muvaffaqiyatli yangilandi']);
+        echo json_encode(['success' => true, 'message' => 'Password updated successfully']);
         exit;
     } catch (Exception $e) {
-        echo json_encode(['success' => false, 'message' => 'Parolni yangilab bo\'lmadi']);
+        echo json_encode(['success' => false, 'message' => 'Could not update the password']);
         exit;
     }
 }
@@ -89,14 +89,14 @@ if (isset($_POST['update_avatar'])) {
     $maxAvatarSize = 3 * 1024 * 1024;
 
     if (!isset($_FILES['avatar']) || $_FILES['avatar']['error'] !== UPLOAD_ERR_OK) {
-        echo json_encode(['success' => false, 'message' => 'Rasm yuklashda xatolik yuz berdi']);
+        echo json_encode(['success' => false, 'message' => 'Image upload failed']);
         exit;
     }
 
     $uploadedFile = $_FILES['avatar'];
 
     if ($uploadedFile['size'] > $maxAvatarSize) {
-        echo json_encode(['success' => false, 'message' => 'Rasm hajmi 3 MB dan oshmasligi kerak']);
+        echo json_encode(['success' => false, 'message' => 'Image size must not exceed 3 MB']);
         exit;
     }
 
@@ -111,13 +111,13 @@ if (isset($_POST['update_avatar'])) {
     ];
 
     if (!isset($allowedImageMimeTypes[$mimeType])) {
-        echo json_encode(['success' => false, 'message' => 'Faqat JPG, PNG yoki WEBP rasm formatlariga ruxsat berilgan']);
+        echo json_encode(['success' => false, 'message' => 'Only JPG, PNG or WEBP images are allowed']);
         exit;
     }
 
     $uploadDir = 'uploads/avatars/';
     if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true) && !is_dir($uploadDir)) {
-        echo json_encode(['success' => false, 'message' => 'Fayl uchun papka yaratilmadi']);
+        echo json_encode(['success' => false, 'message' => 'Could not create the upload directory']);
         exit;
     }
 
@@ -126,7 +126,7 @@ if (isset($_POST['update_avatar'])) {
     $destinationPath = $uploadDir . $storedFileName;
 
     if (!move_uploaded_file($uploadedFile['tmp_name'], $destinationPath)) {
-        echo json_encode(['success' => false, 'message' => 'Faylni saqlashda xatolik yuz berdi']);
+        echo json_encode(['success' => false, 'message' => 'Could not save the file']);
         exit;
     }
 
@@ -141,12 +141,12 @@ if (isset($_POST['update_avatar'])) {
             unlink($previousAvatarPath);
         }
 
-        echo json_encode(['success' => true, 'message' => 'Avatar yangilandi', 'avatar' => $destinationPath]);
+        echo json_encode(['success' => true, 'message' => 'Avatar updated', 'avatar' => $destinationPath]);
         exit;
     } catch (Exception $e) {
-        echo json_encode(['success' => false, 'message' => 'Avatarni saqlab bo\'lmadi']);
+        echo json_encode(['success' => false, 'message' => 'Could not save the avatar']);
         exit;
     }
 }
 
-echo json_encode(['success' => false, 'message' => 'Noma\'lum amal']);
+echo json_encode(['success' => false, 'message' => 'Unknown action']);

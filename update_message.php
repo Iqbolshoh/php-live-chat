@@ -5,7 +5,7 @@ header('Content-Type: application/json');
 if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
     echo json_encode([
         'success' => false,
-        'message' => 'Avval tizimga kiring'
+        'message' => 'Please log in first'
     ]);
     exit;
 }
@@ -13,7 +13,7 @@ if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     echo json_encode([
         'success' => false,
-        'message' => 'Noto\'g\'ri so\'rov'
+        'message' => 'Invalid request'
     ]);
     exit;
 }
@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 if (!isset($_POST['csrf_token']) || empty($_SESSION['csrf_token']) || $_POST['csrf_token'] !== $_SESSION['csrf_token']) {
     echo json_encode([
         'success' => false,
-        'message' => 'Xavfsizlik tokeni noto\'g\'ri.'
+        'message' => 'Invalid CSRF token.'
     ]);
     exit;
 }
@@ -33,7 +33,7 @@ $newMessageText = trim($_POST['message'] ?? '');
 if (empty($newMessageText)) {
     echo json_encode([
         'success' => false,
-        'message' => 'Xabar matni bo\'sh bo\'lishi mumkin emas.'
+        'message' => 'Message text cannot be empty.'
     ]);
     exit;
 }
@@ -41,7 +41,7 @@ if (empty($newMessageText)) {
 if (strlen($newMessageText) > 5000) {
     echo json_encode([
         'success' => false,
-        'message' => 'Xabar juda uzun. Maksimum 5000 ta belgi.'
+        'message' => 'Message is too long (max 5000 characters).'
     ]);
     exit;
 }
@@ -53,13 +53,13 @@ $db = new Database();
 $existingMessage = $db->select('messages', '*', 'id = ? AND sender_id = ?', [$messageId, $_SESSION['user']['id']]);
 
 if (empty($existingMessage)) {
-    echo json_encode(['success' => false, 'message' => 'Xabar topilmadi!']);
+    echo json_encode(['success' => false, 'message' => 'Message not found.']);
     exit;
 }
 
 // Only plain text messages can be edited
 if ($existingMessage[0]['type'] !== 'text') {
-    echo json_encode(['success' => false, 'message' => 'Faqat matnli xabarlarni tahrirlash mumkin.']);
+    echo json_encode(['success' => false, 'message' => 'Only text messages can be edited.']);
     exit;
 }
 
@@ -76,13 +76,13 @@ $updated = $db->update(
 if ($updated) {
     echo json_encode([
         'success' => true,
-        'message' => 'Xabar mufaqqiyatli yangilandi'
+        'message' => 'Message updated successfully'
     ]);
     exit;
 }
 
 echo json_encode([
     'success' => false,
-    'message' => 'Xabar yangilanmadi'
+    'message' => 'Message was not updated'
 ]);
 exit;
