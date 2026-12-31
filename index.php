@@ -149,14 +149,14 @@ if (isset($_GET['id']) && !empty($_GET['id'])) {
                 <div class="w-16 h-16 mx-auto mb-4 bg-red-500/20 rounded-full flex items-center justify-center">
                     <i class="fas fa-sign-out-alt text-red-400 text-2xl"></i>
                 </div>
-                <h3 class="text-xl font-bold mb-2" data-i18n="logout_confirm_title">Chiqish</h3>
-                <p class="text-gray-400 text-sm mb-6" data-i18n="logout_confirm_text">Haqiqatdan ham akkauntdan chiqmoqchimisiz?</p>
+                <h3 class="text-xl font-bold mb-2" data-i18n="logout_confirm_title">Çiqiş</h3>
+                <p class="text-gray-400 text-sm mb-6" data-i18n="logout_confirm_text">Haqiqatdan ham akkauntdan çiqmoqçimisiz?</p>
                 <div class="flex gap-3">
                     <button onclick="closeLogoutModal()" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-700/50 hover:bg-slate-700 transition-colors font-medium" data-i18n="cancel">
-                        Bekor qilish
+                        Bekor qiliş
                     </button>
                     <button onclick="performLogout()" id="logoutBtn" class="flex-1 px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 transition-all font-medium flex items-center justify-center gap-2">
-                        <span data-i18n="logout">Chiqish</span>
+                        <span data-i18n="logout">Çiqiş</span>
                         <i class="fas fa-sign-out-alt"></i>
                     </button>
                 </div>
@@ -176,7 +176,7 @@ if (isset($_GET['id']) && !empty($_GET['id'])) {
                 <p class="text-gray-400 text-sm mb-6" id="confirmModalText"></p>
                 <div class="flex gap-3">
                     <button onclick="closeConfirmModal()" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-700/50 hover:bg-slate-700 transition-colors font-medium" data-i18n="cancel">
-                        Bekor qilish
+                        Bekor qiliş
                     </button>
                     <button id="confirmModalActionBtn" class="flex-1 px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 transition-all font-medium">
                         Ha
@@ -220,18 +220,18 @@ if (isset($_GET['id']) && !empty($_GET['id'])) {
                 </div>
                 <p class="text-xs text-gray-500"><?= htmlspecialchars($_SESSION['user']['email'] ?? '') ?></p>
                 <button type="submit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl transition-colors" data-i18n="save_name">
-                    Ismni saqlash
+                    Ismni saqlaş
                 </button>
             </form>
 
             <div class="border-t border-gray-700/50 pt-6">
-                <h4 class="text-sm font-semibold text-gray-300 mb-4" data-i18n="change_password">Parolni o'zgartirish</h4>
+                <h4 class="text-sm font-semibold text-gray-300 mb-4" data-i18n="change_password">Parolni özgartiriş</h4>
                 <form id="myProfilePasswordForm" class="space-y-4">
                     <input type="password" id="currentPassword" data-i18n-placeholder="current_password" placeholder="Joriy parol" class="w-full px-4 py-3 bg-gray-800/50 border border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all text-white" required>
                     <input type="password" id="newPassword" data-i18n-placeholder="new_password" placeholder="Yangi parol" minlength="8" class="w-full px-4 py-3 bg-gray-800/50 border border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all text-white" required>
                     <input type="password" id="confirmNewPassword" data-i18n-placeholder="confirm_new_password" placeholder="Yangi parolni tasdiqlang" minlength="8" class="w-full px-4 py-3 bg-gray-800/50 border border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all text-white" required>
                     <button type="submit" class="w-full py-2.5 bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/20 font-semibold rounded-xl transition-all" data-i18n="update_password">
-                        Parolni yangilash
+                        Parolni yangilaş
                     </button>
                 </form>
             </div>
@@ -243,7 +243,7 @@ if (isset($_GET['id']) && !empty($_GET['id'])) {
         <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeReceiverProfileModal()"></div>
         <div class="glass-panel rounded-2xl p-6 md:p-8 max-w-sm w-full relative z-10 logout-modal">
             <div class="flex items-center justify-between mb-6">
-                <h3 class="text-xl font-bold" data-i18n="user_profile_title">Foydalanuvchi</h3>
+                <h3 class="text-xl font-bold" data-i18n="user_profile_title">Foydalanuvçi</h3>
                 <button onclick="closeReceiverProfileModal()" class="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center transition-colors">
                     <i class="fas fa-times text-gray-400"></i>
                 </button>
@@ -283,7 +283,7 @@ if (isset($_GET['id']) && !empty($_GET['id'])) {
                 </div>
 
                 <div class="relative">
-                    <input type="text" id="contactSearchInput" data-i18n-placeholder="search_contacts" placeholder="Qidirish..." class="w-full bg-slate-800/50 rounded-xl px-4 py-2.5 pl-10 focus:outline-none focus:ring-2 focus:ring-blue-500/50 text-sm transition-all">
+                    <input type="text" id="contactSearchInput" data-i18n-placeholder="search_contacts" placeholder="Qidiriş..." class="w-full bg-slate-800/50 rounded-xl px-4 py-2.5 pl-10 focus:outline-none focus:ring-2 focus:ring-blue-500/50 text-sm transition-all">
                     <i class="fas fa-search absolute left-3 top-3 text-gray-400 text-sm"></i>
                 </div>
             </div>
@@ -343,7 +343,7 @@ if (isset($_GET['id']) && !empty($_GET['id'])) {
                             <p class="text-xs text-gray-400" data-i18n="my_profile">Mening profilim</p>
                         </div>
                     </button>
-                    <button onclick="openLogoutModal()" class="w-8 h-8 rounded-lg hover:bg-red-500/20 flex items-center justify-center transition-colors group flex-shrink-0" data-i18n-title="logout" title="Chiqish">
+                    <button onclick="openLogoutModal()" class="w-8 h-8 rounded-lg hover:bg-red-500/20 flex items-center justify-center transition-colors group flex-shrink-0" data-i18n-title="logout" title="Çiqiş">
                         <i class="fas fa-sign-out-alt text-gray-400 group-hover:text-red-400 text-sm transition-colors"></i>
                     </button>
                 </div>
@@ -379,7 +379,7 @@ if (isset($_GET['id']) && !empty($_GET['id'])) {
                             </button>
                         </div>
                         <div class="flex gap-1 md:gap-2">
-                            <button type="button" onclick="toggleMessageSearch()" class="w-10 h-10 rounded-xl hover:bg-white/10 flex items-center justify-center transition-colors" data-i18n-title="search_messages_tooltip" title="Xabarlarni qidirish">
+                            <button type="button" onclick="toggleMessageSearch()" class="w-10 h-10 rounded-xl hover:bg-white/10 flex items-center justify-center transition-colors" data-i18n-title="search_messages_tooltip" title="Xabarlarni qidiriş">
                                 <i class="fas fa-search text-gray-400"></i>
                             </button>
                             <button onclick="openLogoutModal()" class="w-10 h-10 rounded-xl hover:bg-red-500/20 flex items-center justify-center transition-colors group">
@@ -390,7 +390,7 @@ if (isset($_GET['id']) && !empty($_GET['id'])) {
 
                     <div id="messageSearchBar" class="hidden items-center gap-2 px-4 py-2 border-b border-gray-700/30">
                         <i class="fas fa-search text-gray-500 text-sm"></i>
-                        <input type="text" id="messageSearchInput" data-i18n-placeholder="search_messages_placeholder" placeholder="Xabarlarni qidirish..." class="flex-1 bg-transparent focus:outline-none text-sm">
+                        <input type="text" id="messageSearchInput" data-i18n-placeholder="search_messages_placeholder" placeholder="Xabarlarni qidiriş..." class="flex-1 bg-transparent focus:outline-none text-sm">
                         <span id="messageSearchCount" class="text-xs text-gray-500 flex-shrink-0"></span>
                         <button type="button" onclick="closeMessageSearch()" class="w-6 h-6 rounded-full hover:bg-white/10 flex items-center justify-center flex-shrink-0">
                             <i class="fas fa-times text-gray-400 text-xs"></i>
@@ -404,7 +404,7 @@ if (isset($_GET['id']) && !empty($_GET['id'])) {
                         <div id="editBar" class="hidden items-center gap-3 mb-2 px-4 py-2 bg-blue-500/10 border border-blue-500/20 rounded-xl">
                             <i class="fas fa-pen text-blue-400"></i>
                             <div class="flex-1 min-w-0">
-                                <p class="text-xs text-blue-400 font-semibold" data-i18n="editing_message">Xabarni tahrirlash</p>
+                                <p class="text-xs text-blue-400 font-semibold" data-i18n="editing_message">Xabarni tahrirlaş</p>
                                 <p class="text-xs text-gray-400 truncate" id="editBarPreview"></p>
                             </div>
                             <button type="button" onclick="cancelEditMessage()" class="w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center transition-colors">
@@ -414,17 +414,17 @@ if (isset($_GET['id']) && !empty($_GET['id'])) {
                         <div id="recordingBar" class="hidden items-center gap-3 mb-2 px-4 py-2 bg-red-500/10 border border-red-500/20 rounded-xl">
                             <span class="w-2.5 h-2.5 rounded-full bg-red-500 pulse-dot"></span>
                             <span class="text-sm text-red-400 flex-1"><span data-i18n="recording_in_progress">Ovozli xabar yozilmoqda...</span> <span id="recordingTime">00:00</span></span>
-                            <button type="button" onclick="cancelRecording()" class="text-xs text-gray-400 hover:text-white transition-colors" data-i18n="cancel">Bekor qilish</button>
+                            <button type="button" onclick="cancelRecording()" class="text-xs text-gray-400 hover:text-white transition-colors" data-i18n="cancel">Bekor qiliş</button>
                             <button type="button" onclick="stopRecording()" class="w-8 h-8 rounded-full bg-red-500 hover:bg-red-600 flex items-center justify-center transition-colors">
                                 <i class="fas fa-stop text-white text-xs"></i>
                             </button>
                         </div>
                         <form class="flex items-end gap-2 md:gap-3" action="send_message.php" method="POST" id="messageForm">
                             <input type="file" id="attachmentInput" accept="image/*" class="hidden">
-                            <button type="button" id="attachBtn" onclick="document.getElementById('attachmentInput').click()" class="w-10 h-10 rounded-xl hover:bg-white/10 flex items-center justify-center transition-colors flex-shrink-0" data-i18n-title="attach_tooltip" title="Rasm yuborish (5 MB gacha)">
+                            <button type="button" id="attachBtn" onclick="document.getElementById('attachmentInput').click()" class="w-10 h-10 rounded-xl hover:bg-white/10 flex items-center justify-center transition-colors flex-shrink-0" data-i18n-title="attach_tooltip" title="Rasm yuboriş (5 MB gaça)">
                                 <i class="fas fa-paperclip text-gray-400"></i>
                             </button>
-                            <button type="button" id="micBtn" onclick="toggleRecording()" class="w-10 h-10 rounded-xl hover:bg-white/10 flex items-center justify-center transition-colors flex-shrink-0" data-i18n-title="mic_tooltip" title="Ovozli xabar (1 daqiqagacha)">
+                            <button type="button" id="micBtn" onclick="toggleRecording()" class="w-10 h-10 rounded-xl hover:bg-white/10 flex items-center justify-center transition-colors flex-shrink-0" data-i18n-title="mic_tooltip" title="Ovozli xabar (1 daqiqagaça)">
                                 <i class="fas fa-microphone text-gray-400"></i>
                             </button>
                             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
@@ -455,17 +455,17 @@ if (isset($_GET['id']) && !empty($_GET['id'])) {
                             <i class="fas fa-comments text-4xl md:text-5xl text-white"></i>
                         </div>
                         <h2 class="text-2xl md:text-3xl font-bold mb-3 bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent" data-i18n="welcome_title">
-                            SocialChat'ga xush kelibsiz!
+                            SocialChat'ga xuş kelibsiz!
                         </h2>
                         <p class="text-gray-400 text-sm md:text-base mb-6 max-w-md" data-i18n="welcome_text">
-                            Muloqotni boshlash uchun chap tomondan suhbatdosh tanlang
+                            Muloqotni boşlaş uçun çap tomondan suhbatdoş tanlang
                         </p>
                         <div class="flex flex-col sm:flex-row gap-3 justify-center">
                             <button class="md:hidden bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-3 rounded-xl font-semibold hover:shadow-lg transition-all transform hover:scale-105" onclick="toggleSidebar()">
                                 <i class="fas fa-users mr-2"></i> <span data-i18n="contacts_button">Kontaktlar</span>
                             </button>
                             <button onclick="openLogoutModal()" class="bg-red-500/20 hover:bg-red-500/30 text-red-400 px-6 py-3 rounded-xl font-semibold transition-all flex items-center justify-center gap-2">
-                                <i class="fas fa-sign-out-alt"></i> <span data-i18n="logout">Chiqish</span>
+                                <i class="fas fa-sign-out-alt"></i> <span data-i18n="logout">Çiqiş</span>
                             </button>
                         </div>
                     </div>
