@@ -32,6 +32,11 @@ if (isset($_POST['update_profile'])) {
         exit;
     }
 
+    if (mb_strlen($newName) > 50) {
+        echo json_encode(['success' => false, 'message' => 'Name must be at most 50 characters']);
+        exit;
+    }
+
     try {
         $db->update('users', ['name' => $newName], 'id = ?', [$currentUser['id']]);
         $_SESSION['user']['name'] = $newName;
